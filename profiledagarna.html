@@ -30,15 +30,70 @@
 
     <section>
         <h2>Studieplan</h2>
-        <input type="text" id="taskInput" placeholder="Skriv en uppgift eller prov">
-        <button onclick="addTask()">Lägg till</button>
-        <ul id="taskList"
-
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Skriv en uppgift eller prov">
+            <button onclick="addTask()">Lägg till</button>
+        </div>
+        <ul id="taskList"></ul>
+        <p>Klicka på uppgiften för att ta bort den</p>
     </section>
 
-    <template>
-        vv
-        <p>test</p>
-    </template>
+    <section>
+        <h2>Fokus Timer</h2>
+        <div class="timer-controls">
+            <label for="timerDuration">Välj tid (minuter):</label>
+            <input type="number" id="timerDuration" min="1" max="120" value="1">
+        </div>
+        <div id="timer">30:00</div>
+        <button onclick="startTimer()">Starta fokustimer</button>
+    </section>
+
+    <section>
+        <label>Hur stressad känner du dig idag? (1–10)</label>
+        <input type="range" min="1" max="10" value="5" oninput="stressValue.textContent = this.value">
+        <div class="range-value">Stressnivå: <span id="stressValue">5</span></div>
+
+        <label>Hur bra fokus hade du idag? (1–10)</label>
+        <input type="range" min="1" max="10" value="5" oninput="focusValue.textContent = this.value">
+        <div class="range-value">Fokusnivå: <span id="focusValue">5</span></div>
+    </section>
+
+    <script>
+        let timerInterval;
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            let minutes = parseInt(document.getElementById("timerDuration").value);
+            let timeLeft = minutes * 60;
+
+            updateTimerDisplay(timeLeft);
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                if (timeLeft < 0) {
+                    clearInterval(timerInterval);
+                    alert("Fokus session klar!");
+                    return;
+                }
+                updateTimerDisplay(timeLeft);
+            }, 1000);
+        }
+
+        function updateTimerDisplay(seconds) {
+            let mins = Math.floor(seconds / 60);
+            let secs = seconds % 60;
+            document.getElementById("timer").textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function addTask() {
+            const input = document.getElementById("taskInput");
+            if (input.value.trim() === "") return;
+            const li = document.createElement("li");
+            li.textContent = input.value;
+            li.onclick = () => li.remove();
+            document.getElementById("taskList").appendChild(li);
+            input.value = "";
+        }
+    </script>
 </body>
 </html>
